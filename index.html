@@ -1350,6 +1350,40 @@
             transform: scale(0.99);
         }
 
+        .btn:disabled {
+            opacity: 0.72;
+            cursor: wait;
+            transform: none;
+        }
+
+        .rsvp-feedback {
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            font-size: 0.71rem;
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        .rsvp-feedback.is-success {
+            background: var(--sage-bg);
+            border: 1px solid var(--sage-border);
+            color: var(--forest);
+        }
+
+        .rsvp-feedback.is-error {
+            background: #fdf2f2;
+            border: 1px solid #e6b8b8;
+            color: #8b2626;
+        }
+
+        .rsvp-wa-fallback {
+            display: inline-block;
+            margin-top: 6px;
+            color: var(--gold-deep);
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
         .btn-full {
             width: 100%;
         }
@@ -1643,7 +1677,7 @@
         <!-- =================================================================
              1. VISTA DE PORTADA (#cover-view)
              ================================================================= -->
-        <section id="cover-view" aria-label="Portada de invitación de boda" style="display: block;">
+        <section id="cover-view" aria-label="Portada de invitación de boda" style="display: block;" class="">
             <div class="cover-card">
                 <div class="cover-frame-outer">
                     <div class="cover-frame-inner">
@@ -1746,19 +1780,19 @@
                                     <p class="countdown-label">Cuenta Regresiva · Sábado 23 de Octubre · 7:00 PM</p>
                                     <div class="countdown-grid">
                                         <div class="cd-unit">
-                                            <span id="cd-days" class="cd-value">298</span>
+                                            <span id="cd-days" class="cd-value">297</span>
                                             <span class="cd-name">Días</span>
                                         </div>
                                         <div class="cd-unit">
-                                            <span id="cd-hours" class="cd-value">00</span>
+                                            <span id="cd-hours" class="cd-value">07</span>
                                             <span class="cd-name">Horas</span>
                                         </div>
                                         <div class="cd-unit">
-                                            <span id="cd-mins" class="cd-value">06</span>
+                                            <span id="cd-mins" class="cd-value">30</span>
                                             <span class="cd-name">Min</span>
                                         </div>
                                         <div class="cd-unit">
-                                            <span id="cd-secs" class="cd-value">47</span>
+                                            <span id="cd-secs" class="cd-value">35</span>
                                             <span class="cd-name">Seg</span>
                                         </div>
                                     </div>
@@ -2064,8 +2098,8 @@
                                     <div class="form-group">
                                         <label for="attendanceStatus" class="form-label">Confirmación de Asistencia</label>
                                         <select id="attendanceStatus" class="form-control">
-                                            <option value="si" selected="">Sí asistiré</option>
-                                            <option value="no">No podré asistir</option>
+                                            <option value="Sí asistiré" selected="">Sí asistiré</option>
+                                            <option value="No podré asistir">No podré asistir</option>
                                         </select>
                                     </div>
 
@@ -2093,6 +2127,8 @@
                                         Confirmar con los Novios
                                     </button>
 
+                                    <div id="rsvpFeedback" class="rsvp-feedback is-hidden" role="status" aria-live="polite"></div>
+
                                     <button type="button" id="payHotelBtn" class="btn btn-forest">
                                         Abonar Habitación con Hotel
                                     </button>
@@ -2114,7 +2150,7 @@
                                 <p class="hotel-phone-number">+52 33 5111 1018</p>
 
                                 <div class="btn-row-2">
-                                    <a href="tel:+523351111018" class="btn btn-outline-gold btn-pill">
+                                    <a href="tel:+523351111018" class="btn btn-outline-gold btn-pill" target="_blank" rel="noopener noreferrer">
                                         Llamar al Hotel
                                     </a>
                                     <a href="https://wa.me/523351111018" target="_blank" rel="noopener noreferrer" class="btn btn-outline-forest btn-pill">
@@ -2155,6 +2191,7 @@
     <!-- Único script propio de la invitación -->
     <script data-app-script="true">
         const BASE_URL = 'https://' + 'arnespada.github.io/Boda-Laura-y-Francisco/';
+        const SHEETS_ENDPOINT = 'https://' + 'script.google.com/macros/s/AKfycbwZQvTz3AlqzDT8gBvyfY36w1IDLHgBryJmkHyLSraYwpReT_dW1_hHrby50b0SghFP/exec';
 
         // Funciones globales explícitas para navegación entre portada y tríptico
         window.abrirInvitacion = function () {
@@ -2289,12 +2326,26 @@
                     var clonedTriptych = docClone.querySelector('#triptych-view');
                     var clonedLightbox = docClone.querySelector('#lightbox');
                     var clonedToast = docClone.querySelector('#toastNotice');
+                    var clonedFeedback = docClone.querySelector('#rsvpFeedback');
                     var clonedBody = docClone.querySelector('body');
 
                     if (clonedBody) clonedBody.style.overflow = '';
                     if (clonedCover) {
                         clonedCover.classList.remove('is-hidden');
                         clonedCover.style.display = 'block';
+                    }
+                    if (clonedTriptych) {
+                        clonedTriptych.classList.add('is-hidden');
+                        clonedTriptych.style.display = 'none';
+                    }
+                    if (clonedLightbox) clonedLightbox.classList.add('is-hidden');
+                    if (clonedToast) {
+                        clonedToast.classList.add('is-hidden');
+                        clonedToast.textContent = '';
+                    }
+                    if (clonedFeedback) {
+                        clonedFeedback.className = 'rsvp-feedback is-hidden';
+                        clonedFeedback.innerHTML = '';
                     }
                     if (clonedTriptych) {
                         clonedTriptych.classList.add('is-hidden');
@@ -2611,6 +2662,7 @@
                     var guestMessageGroup = document.getElementById('guestMessageGroup');
                     var guestMessageInput = document.getElementById('guestMessage');
                     var confirmCoupleBtn = document.getElementById('confirmCoupleBtn');
+                    var rsvpFeedback = document.getElementById('rsvpFeedback');
                     var payHotelBtn = document.getElementById('payHotelBtn');
 
                     function formatMXN(amount) {
@@ -2619,7 +2671,7 @@
 
                     function updateRsvpState() {
                         if (!attendanceSelect || !guestCountSelect || !totalStayDisplay) return;
-                        var attending = attendanceSelect.value === 'si';
+                        var attending = attendanceSelect.value === 'Sí asistiré';
 
                         if (attending) {
                             guestCountSelect.disabled = false;
@@ -2638,20 +2690,26 @@
                     if (guestCountSelect) guestCountSelect.addEventListener('change', updateRsvpState);
                     updateRsvpState();
 
-                    // Botón Confirmar con los Novios -> WhatsApp 523334627774
+                    // Botón Confirmar con los Novios -> Google Sheets + WhatsApp 523334627774
                     if (confirmCoupleBtn) {
                         confirmCoupleBtn.addEventListener('click', function () {
                             var name = guestNameInput ? guestNameInput.value.trim() : '';
                             if (!name) {
+                                if (rsvpFeedback) {
+                                    rsvpFeedback.className = 'rsvp-feedback is-error';
+                                    rsvpFeedback.textContent = 'Por favor escribe tu nombre completo o familia para confirmar.';
+                                }
                                 showToast('Por favor escribe tu nombre completo o familia para confirmar.');
                                 if (guestNameInput) guestNameInput.focus();
                                 return;
                             }
 
-                            var attending = attendanceSelect && attendanceSelect.value === 'si';
+                            var asistenciaText = attendanceSelect ? attendanceSelect.value : 'Sí asistiré';
+                            var attending = asistenciaText === 'Sí asistiré';
                             var count = attending ? Math.min(2, Math.max(1, parseInt(guestCountSelect.value, 10) || 1)) : 0;
-                            var total = formatMXN(count * PRICE_PER_PERSON);
-                            var customMessage = guestMessageInput ? guestMessageInput.value.trim() : '';
+                            var totalAmount = count * PRICE_PER_PERSON;
+                            var totalFormatted = formatMXN(totalAmount);
+                            var customMessage = (attending && guestMessageInput) ? guestMessageInput.value.trim() : '';
 
                             var lines = [];
                             if (attending) {
@@ -2659,18 +2717,59 @@
                                 lines.push('• Invitado / Familia: ' + name);
                                 lines.push('• Asistencia: Sí asistiré');
                                 lines.push('• Número de personas: ' + count + (count === 1 ? ' persona' : ' personas'));
-                                lines.push('• Total estancia (hospedaje y alimentos): ' + total);
+                                lines.push('• Total estancia (hospedaje y alimentos): ' + totalFormatted);
                                 if (customMessage) {
                                     lines.push('• Mensaje para los novios: ' + customMessage);
                                 }
                             } else {
                                 lines.push('Hola Laura Elena y Francisco José, muchas gracias por la invitación a su boda en Grand Mazamitla.');
                                 lines.push('• Invitado / Familia: ' + name);
-                                lines.push('• Asistencia: Lamentablemente no podré asistir.');
+                                lines.push('• Asistencia: No podré asistir.');
                             }
 
                             var waUrl = 'https://wa.me/' + COUPLE_WA + '?text=' + encodeURIComponent(lines.join('\n'));
-                            window.open(waUrl, '_blank', 'noopener,noreferrer');
+                            var originalBtnText = confirmCoupleBtn.textContent;
+                            confirmCoupleBtn.disabled = true;
+                            confirmCoupleBtn.textContent = 'Registrando confirmación...';
+
+                            var payload = {
+                                nombre: name,
+                                asistencia: asistenciaText,
+                                personas: count,
+                                total: totalAmount,
+                                mensaje: customMessage
+                            };
+
+                            var finalizarConfirmacion = function () {
+                                if (rsvpFeedback) {
+                                    rsvpFeedback.className = 'rsvp-feedback is-success';
+                                    rsvpFeedback.innerHTML = '';
+                                    var msgSpan = document.createElement('div');
+                                    msgSpan.textContent = '¡Confirmación registrada en nuestra lista! Abriendo WhatsApp...';
+                                    var fallbackLink = document.createElement('a');
+                                    fallbackLink.href = waUrl;
+                                    fallbackLink.target = '_blank';
+                                    fallbackLink.rel = 'noopener noreferrer';
+                                    fallbackLink.className = 'rsvp-wa-fallback';
+                                    fallbackLink.textContent = 'Si WhatsApp no se abrió, toca aquí';
+                                    rsvpFeedback.appendChild(msgSpan);
+                                    rsvpFeedback.appendChild(fallbackLink);
+                                }
+                                showToast('¡Confirmación registrada en nuestra lista!');
+                                window.open(waUrl, '_blank', 'noopener,noreferrer');
+                                confirmCoupleBtn.disabled = false;
+                                confirmCoupleBtn.textContent = originalBtnText;
+                            };
+
+                            fetch(SHEETS_ENDPOINT, {
+                                method: 'POST',
+                                mode: 'no-cors',
+                                keepalive: true,
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify(payload)
+                            })
+                                .then(finalizarConfirmacion)
+                                .catch(finalizarConfirmacion);
                         });
                     }
 
